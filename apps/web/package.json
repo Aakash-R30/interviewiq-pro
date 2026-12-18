@@ -21,7 +21,7 @@
     "firebase": "^13.5.1",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.9",
-    "lucide-react": "^0.483.0",
+    "lucide-react": "^1.92.0",
     "motion": "^12.5.0",
     "react": "^19.0.0",
     "react-circular-progressbar": "^2.1.0",
