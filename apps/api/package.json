@@ -29,7 +29,7 @@
     "multer": "^2.0.0",
     "nodemailer": "^10.6.7",
     "pdfjs-dist": "^4.10.38",
-    "pdfkit": "^0.16.0",
+    "pdfkit": "^0.21.0",
     "pino": "^9.6.0",
     "pino-http": "^10.4.0",
     "razorpay": "^2.9.6",
