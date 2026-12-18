@@ -38,24 +38,20 @@ export function CircularTimer({
     if (isPaused || timedOutRef.current) return;
 
     const interval = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(interval);
-          if (!timedOutRef.current) {
-            timedOutRef.current = true;
-            onTickRef.current?.(totalSeconds);
-            onTimeoutRef.current();
-          }
-          return 0;
-        }
-        const next = prev - 1;
-        onTickRef.current?.(totalSeconds - next);
-        return next;
-      });
+      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
 
     return () => window.clearInterval(interval);
   }, [isPaused, totalSeconds, resetKey]);
+
+  useEffect(() => {
+    const elapsed = Math.max(0, totalSeconds - secondsLeft);
+    onTickRef.current?.(elapsed);
+    if (secondsLeft === 0 && totalSeconds > 0 && !timedOutRef.current) {
+      timedOutRef.current = true;
+      onTimeoutRef.current();
+    }
+  }, [secondsLeft, totalSeconds]);
 
   const pct = totalSeconds > 0 ? Math.max(0, Math.min(100, (secondsLeft / totalSeconds) * 100)) : 0;
   const radius = 34;

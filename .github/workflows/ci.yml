@@ -67,7 +67,8 @@ jobs:
           API_PID=$!
           npm run preview -w @interviewiq/web -- --port 5173 &
           WEB_PID=$!
-          sleep 4
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/ready && break; sleep 1; done
+          for i in $(seq 1 15); do curl -fsS http://localhost:5173 >/dev/null && break; sleep 1; done
           npm run test:e2e
           kill $API_PID $WEB_PID || true
 
