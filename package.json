@@ -25,7 +25,7 @@
     "eval:judge": "npm run build:shared && tsx scripts/evaluate-judge.ts"
   },
   "devDependencies": {
-    "@commitlint/cli": "^19.8.0",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^19.8.0",
     "@eslint/js": "^9.22.0",
     "@vitest/coverage-v8": "^5.1.2",
