@@ -28,7 +28,7 @@
     "mongoose": "^9.13.6",
     "multer": "^2.0.0",
     "nodemailer": "^10.6.7",
-    "pdfjs-dist": "^4.10.38",
+    "pdfjs-dist": "^6.5.438",
     "pdfkit": "^0.16.0",
     "pino": "^9.6.0",
     "pino-http": "^10.4.0",
