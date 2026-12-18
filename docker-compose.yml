@@ -1,0 +1,89 @@
+services:
+  mongo:
+    image: mongo:7.0
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - '8000:8000'
+    environment:
+      NODE_ENV: production
+      PORT: 8000
+      APP_URL: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173,http://localhost:4173
+      USE_IN_MEMORY_DB: 'false'
+      MONGODB_URI: mongodb://mongo:27017/interviewiq_pro
+      JWT_SECRET: ${JWT_SECRET:-change-this-docker-jwt-secret-minimum-32-chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-docker-refresh-secret-min-32-chars}
+      CSRF_SECRET: ${CSRF_SECRET:-change-this-docker-csrf-secret-min-32-chars}
+      MOCK_AI: ${MOCK_AI:-true}
+      MOCK_PAYMENTS: ${MOCK_PAYMENTS:-true}
+      MOCK_CODE_RUNNER: ${MOCK_CODE_RUNNER:-true}
+      MOCK_AUTH: ${MOCK_AUTH:-true}
+      ALLOW_DEMO_LOGIN: ${ALLOW_DEMO_LOGIN:-true}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      JUDGE0_API_URL: ${JUDGE0_API_URL:-http://judge0-server:2358}
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - '5173:80'
+
+  # Optional self-hosted Judge0 CE stack: run `docker compose --profile judge0 up`
+  judge0-redis:
+    image: redis:7.2-alpine
+    profiles: ['judge0']
+    command: ['redis-server', '--appendonly', 'yes']
+
+  judge0-db:
+    image: postgres:16-alpine
+    profiles: ['judge0']
+    environment:
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0password
+      POSTGRES_DB: judge0
+
+  judge0-server:
+    image: judge0/judge0:1.13.1
+    profiles: ['judge0']
+    privileged: true
+    depends_on:
+      - judge0-redis
+      - judge0-db
+    ports:
+      - '2358:2358'
+    environment:
+      REDIS_HOST: judge0-redis
+      POSTGRES_HOST: judge0-db
+      POSTGRES_USER: judge0
+      POSTGRES_PASSWORD: judge0password
+      POSTGRES_DB: judge0
+
+volumes:
+  mongo_data:

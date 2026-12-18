@@ -1,0 +1,17 @@
+name: Keep-Alive Health Pinger
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Live API /health to Prevent Free-Tier Cold Starts
+        if: ${{ secrets.API_HEALTH_URL != '' }}
+        run: |
+          curl -fsS --max-time 25 "${{ secrets.API_HEALTH_URL }}/health"
+          echo ""
+          curl -fsS --max-time 25 "${{ secrets.API_HEALTH_URL }}/ready"
